@@ -1,8 +1,8 @@
 # ARK Mod Info Viewer - MayChuGameTG.Com
 
-Giao diện web tĩnh để tra cứu thông tin mod **ARK: Survival Evolved** từ Steam Workshop. Hiển thị dạng bảng: **STT | MOD ID | Tên Mod | Mod Size | Last Update | Xem trên Workshop | Copy SteamID**. Chạy được trực tiếp trên **GitHub Pages**.
+Giao diện web tĩnh để tra cứu thông tin mod **ARK: Survival Evolved** từ **local cache** (workshopcache_346110.json - ~60MB, ~30,000 mods). Hiển thị dạng bảng: **STT | MOD ID | Tên Mod | Xem trên Workshop | Copy SteamID**. Chạy được trực tiếp trên **GitHub Pages** - **không cần API key, không gọi API online**.
 
-## 🚀 Deploy lên GitHub Pages (3 phút)
+## 🚀 Deploy lên GitHub Pages (2 phút)
 
 ### 1. Tạo repository mới
 ```bash
@@ -10,14 +10,12 @@ git clone https://github.com/<username>/ark-mod-web
 cd ark-mod-web
 ```
 
-### 2. Copy files
+### 2. Cấu trúc thư mục
 ```
 ark-mod-web/
-├── index.html              # Giao diện chính (table layout)
+├── index.html                      # Giao diện chính (table layout)
 ├── data/
-│   └── mods.json           # Data fallback từ GitHub Action
-├── .github/workflows/
-│   └── update-mod-data.yml # Auto-fetch mod data hàng tuần
+│   └── workshopcache_346110.json  # Local cache (~60MB, 29,890 mods)
 └── README.md
 ```
 
@@ -27,22 +25,12 @@ ark-mod-web/
 3. **Branch**: `main` / `root`
 4. Save → URL: `https://<username>.github.io/ark-mod-web/`
 
-### 4. Thêm Steam API Key (bắt buộc)
-**Settings** → **Secrets and variables** → **Actions** → **New repository secret**:
-| Name | Value |
-|------|-------|
-| `STEAM_API_KEY` | `D938DD20132712261908637347EF1EF4` |
-
-### 5. Chạy workflow lần đầu
-1. Tab **Actions** → **Update Mod Data** → **Run workflow**
-2. Nhập mod IDs: `731604991,895711211,3850418147,3850392920,3850373004`
-3. **Run workflow**
-
-Workflow sẽ:
-- Gọi Steam API từ server GitHub (không bị CORS)
-- Lưu kết quả vào `data/mods.json`
-- Commit tự động
-- Cập nhật hàng tuần (Chủ nhật 3h UTC)
+### 4. Đẩy code lên GitHub
+```bash
+git add .
+git commit -m "Initial commit: ARK Mod Info Viewer - local cache only"
+git push origin main
+```
 
 ---
 
@@ -51,9 +39,8 @@ Workflow sẽ:
 Truy cập `https://<username>.github.io/ark-mod-web/`
 
 1. Nhập Mod ID (cách nhau bằng dấu phẩy, khoảng trắng, hoặc xuống dòng)
-2. **Dùng CORS Proxy** (mặc định bật) - dùng `allorigins.win`
-3. **Ưu tiên cache local** - localStorage 24h
-4. Nhấn **Tra cứu**
+2. Nhấn **Tra cứu**
+3. Xem kết quả ngay lập tức (offline, instant)
 
 ### Bảng kết quả hiển thị:
 | Cột | Mô tả |
@@ -61,15 +48,14 @@ Truy cập `https://<username>.github.io/ark-mod-web/`
 | **STT** | Số thứ tự |
 | **MOD ID** | Steam Workshop ID |
 | **Tên Mod** | Tên mod (tooltip full name) |
-| **Mod Size** | Dung lượng (MB/GB) - highlight xanh |
-| **Last Update** | Ngày cập nhật (dd/mm/yyyy) |
 | **Xem trên Workshop** | Link mở Steam Workshop |
 | **Copy SteamID** | Copy ID vào clipboard |
 
-### Mod không hợp lệ (hiển thị đỏ):
+### Mod không hợp lệ (hiển thị đỏ - **INVALID**):
 - Mod không tồn tại (result ≠ 1)
 - Không phải mod ARK (wrong app ID)
 - Mod private/bị xóa
+- Không tìm thấy trong cache
 - Hiển thị badge **INVALID** màu đỏ, dòng nền đỏ nhạt
 
 ---
@@ -98,10 +84,11 @@ Hoặc set default value:
 <input ... value="731604991,895711211,3850418147">
 ```
 
-### Thay đổi CORS Proxy
+### Thay đổi file cache
+Sửa `CACHE_FILE` trong script:
 ```javascript
-const CORS_PROXY = 'https://api.allorigins.win/raw?url=';
-// Proxy khác: https://corsproxy.io/?url=, https://thingproxy.freeboard.io/fetch/
+const CACHE_FILE = 'data/workshopcache_346110.json';
+// Đổi thành file cache khác nếu cần
 ```
 
 ### Tự host (không cần GitHub Pages)
@@ -113,41 +100,54 @@ python -m http.server 8000
 php -S localhost:8000
 ```
 
+> **Lưu ý**: File cache ~60MB, cần server hỗ trợ serving file lớn. GitHub Pages hỗ trợ tốt.
+
 ---
 
-## 📦 Cấu trúc dữ liệu (data/mods.json)
+## 📦 Cấu trúc dữ liệu (data/workshopcache_346110.json)
 
 ```json
 {
-  "updated_at": "2026-12-04T15:30:00Z",
-  "mods": [
+  "cached": "2026-12-04T15:30:00Z",
+  "total": 29890,
+  "publishedfiledetails": [
     {
-      "mod_id": "731604991",
-      "name": "Structures Plus (S+)",
-      "description": "Mod description...",
-      "size_bytes": 60998180,
-      "size_mb": 58.17,
-      "last_updated": "2023-04-05T09:02:50",
-      "version": "1.0",
-      "preview_image": "https://images.steamusercontent.com/...",
-      "tags": ["Mod", "Structures", "Rebalancing"],
-      "workshop_url": "https://steamcommunity.com/sharedfiles/filedetails/?id=731604991",
-      "is_valid": true
+      "result": 1,
+      "publishedfileid": "731604991",
+      "title": "Structures Plus (S+)",
+      "file_size": 60998180,
+      "time_updated": 1680685370,
+      "preview_url": "https://images.steamusercontent.com/...",
+      "tags": [{"tag": "Mod"}, {"tag": "Structures"}],
+      "file_description": "...",
+      "app_name": "ARK: Survival Evolved"
     }
   ]
 }
 ```
 
+### Các trường được sử dụng:
+- `publishedfileid` → **MOD ID**
+- `title` → **Tên Mod**
+- `result` (=== 1) → **Valid/Invalid**
+- Workshop URL được xây dựng: `https://steamcommunity.com/sharedfiles/filedetails/?id={publishedfileid}`
+
 ---
 
-## ⚠️ Lưu ý
+## ⚠️ Lưu ý quan trọng
 
 | Vấn đề | Giải pháp |
 |--------|-----------|
-| **CORS Error** | Bật "Dùng CORS Proxy" (mặc định) |
-| **Proxy chậm/fail** | Thử tắt proxy (chỉ chạy local), hoặc đổi proxy |
-| **Rate limit** | Dùng GitHub Action update (không giới hạn) |
-| **Mod không tìm thấy** | Kiểm tra ID, mod có thể private/bị xóa |
+| **File cache lớn (60MB)** | GitHub Pages giới hạn 100MB/file, OK. Netlify/Vercel cũng OK. |
+| **Mod không tìm thấy** | Kiểm tra ID, mod có thể private/bị xóa, hoặc chưa có trong cache |
+| **Cache cũ** | Cần cập nhật `workshopcache_346110.json` thủ công khi muốn data mới |
+| **CORS / API** | **Đã loại bỏ hoàn toàn** - chạy 100% offline |
+
+### Cập nhật cache mới (tùy chọn)
+Nếu muốn cập nhật cache mới từ Steam:
+1. Sử dụng script Python/Node.js gọi `IPublishedFileService/GetDetails/v1` với AppID 346110
+2. Lưu kết quả vào `data/workshopcache_346110.json`
+3. Commit & push lên GitHub
 
 ---
 

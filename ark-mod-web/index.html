@@ -3,11 +3,11 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Tra cứu thông tin chi tiết mod ARK: Survival Evolved từ Steam Workshop - Kiểm tra mod ID, dung lượng, ngày cập nhật, tags. Công cụ tối ưu cho admin server ARK. MayChuGameTG.Com">
+    <meta name="description" content="Tra cứu thông tin mod ARK: Survival Evolved từ Steam Workshop local cache - Kiểm tra mod ID, tên mod. Công cụ tối ưu cho admin server ARK. MayChuGameTG.Com">
     <meta name="keywords" content="ARK mod, ARK Survival Evolved mod, Steam Workshop mod, mod ID lookup, ARK server admin, kiểm tra mod ARK, MayChuGameTG">
     <meta name="author" content="ThieuGia - MayChuGameTG.Com">
     <meta property="og:title" content="ARK Mod Info Viewer - MayChuGameTG.Com">
-    <meta property="og:description" content="Tra cứu thông tin chi tiết mod ARK: Survival Evolved từ Steam Workshop">
+    <meta property="og:description" content="Tra cứu thông tin mod ARK: Survival Evolved từ local cache">
     <meta property="og:type" content="website">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://maychugametg.com/ark-mod-info/">
@@ -202,31 +202,6 @@
 
         .btn-icon { width: 18px; height: 18px; flex-shrink: 0; }
 
-        .options {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            align-items: center;
-            padding-top: 1rem;
-            border-top: 1px solid var(--border);
-        }
-
-        .option {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            cursor: pointer;
-            font-size: 0.85rem;
-            color: var(--fg-muted);
-        }
-
-        .option input[type="checkbox"] {
-            width: 16px;
-            height: 16px;
-            accent-color: var(--accent);
-            cursor: pointer;
-        }
-
         .status {
             display: none;
             align-items: center;
@@ -297,11 +272,9 @@
 
         .mod-table th:first-child { width: 60px; }
         .mod-table th:nth-child(2) { width: 130px; }
-        .mod-table th:nth-child(3) { min-width: 200px; }
-        .mod-table th:nth-child(4) { width: 110px; }
-        .mod-table th:nth-child(5) { width: 140px; }
-        .mod-table th:nth-child(6) { width: 150px; }
-        .mod-table th:nth-child(7) { width: 130px; }
+        .mod-table th:nth-child(3) { min-width: 250px; }
+        .mod-table th:nth-child(4) { width: 150px; }
+        .mod-table th:nth-child(5) { width: 130px; }
 
         .mod-table td {
             padding: 0.875rem 1rem;
@@ -342,17 +315,6 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-        }
-
-        .mod-size-cell {
-            font-family: 'JetBrains Mono', monospace;
-            color: var(--accent);
-        }
-
-        .mod-date-cell {
-            font-family: 'JetBrains Mono', monospace;
-            font-size: 0.8rem;
-            color: var(--fg-muted);
         }
 
         .btn-link {
@@ -419,15 +381,16 @@
         footer a { color: var(--accent); text-decoration: none; }
         footer a:hover { text-decoration: underline; }
 
-        @media (max-width: 900px) {
-            .mod-table th:nth-child(3), .mod-table td:nth-child(3) { display: none; }
-        }
-
         @media (max-width: 700px) {
             .input-group { flex-direction: column; }
             .btn { width: 100%; }
-            .mod-table th:nth-child(4), .mod-table td:nth-child(4),
-            .mod-table th:nth-child(5), .mod-table td:nth-child(5) { display: none; }
+            .mod-table th:nth-child(3), .mod-table td:nth-child(3) { display: none; }
+        }
+
+        .cache-info {
+            font-size: 0.75rem;
+            color: var(--fg-muted);
+            margin-top: 0.5rem;
         }
     </style>
 </head>
@@ -443,7 +406,8 @@
                 <span>ARK Mod Info Viewer</span>
             </div>
             <h1>Tra Cứu Mod ARK: Survival Evolved</h1>
-            <p class="subtitle">Kiểm tra Mod ID, dung lượng, ngày cập nhật, tags từ Steam Workshop | <strong>MayChuGameTG.Com</strong></p>
+            <p class="subtitle">Tìm kiếm Mod ID từ local cache (<span id="cacheCount">~30,000</span> mods) | <strong>MayChuGameTG.Com</strong></p>
+            <p class="cache-info" id="cacheInfo">Đang tải cache...</p>
         </header>
 
         <section class="input-section" aria-label="Tìm kiếm mod">
@@ -462,25 +426,11 @@
                     <span>Tra cứu</span>
                 </button>
             </div>
-
-            <div class="options">
-                <label class="option">
-                    <input type="checkbox" id="useProxy" checked>
-                    <span>Dùng CORS Proxy (cần cho GitHub Pages)</span>
-                </label>
-                <label class="option">
-                    <input type="checkbox" id="useCache" checked>
-                    <span>Ưu tiên cache local (24h)</span>
-                </label>
-                <a href="https://steamcommunity.com/dev/apikey" target="_blank" rel="noopener" class="btn btn-secondary" style="font-size:0.8rem;padding:0.5rem 1rem;">
-                    Lấy Steam API Key
-                </a>
-            </div>
         </section>
 
         <div id="status" class="status" role="status" aria-live="polite">
             <div class="spinner"></div>
-            <span class="status-text" id="statusText">Đang tải...</span>
+            <span class="status-text" id="statusText">Đang tra cứu...</span>
         </div>
 
         <div id="errorBanner" class="error-banner" role="alert"></div>
@@ -501,23 +451,25 @@
     </div>
 
     <script>
-        const STEAM_API_KEY = 'D938DD20132712261908637347EF1EF4';
-        const APP_ID = 346110;
-        const CORS_PROXY = 'https://api.allorigins.win/raw?url=';
-        const CACHE_KEY = 'ark_mod_cache_v1';
-        const CACHE_TTL = 24 * 60 * 60 * 1000;
-        const LOCAL_DATA_URL = 'data/mods.json';
+        // ========== CONFIG ==========
+        const CACHE_FILE = 'data/workshopcache_346110.min.json';
 
+        // ========== DOM ==========
         const modInput = document.getElementById('modInput');
         const searchBtn = document.getElementById('searchBtn');
-        const useProxy = document.getElementById('useProxy');
-        const useCache = document.getElementById('useCache');
         const statusEl = document.getElementById('status');
         const statusText = document.getElementById('statusText');
         const errorBanner = document.getElementById('errorBanner');
         const resultsEl = document.getElementById('results');
         const emptyState = document.getElementById('emptyState');
+        const cacheCountEl = document.getElementById('cacheCount');
+        const cacheInfoEl = document.getElementById('cacheInfo');
 
+        // ========== STATE ==========
+        let modIndex = new Map(); // mod_id -> {name, is_valid, workshop_url}
+        let cacheLoaded = false;
+
+        // ========== UTILS ==========
         const parseModIds = (str) => {
             if (!str) return [];
             return str.replace(/\n/g, ',').replace(/\s+/g, ',')
@@ -527,129 +479,91 @@
                 .filter((v, i, a) => a.indexOf(v) === i);
         };
 
-        const formatBytes = (bytes) => {
-            const mb = bytes / 1024 / 1024;
-            return mb >= 1024 ? `${(mb/1024).toFixed(2)} GB` : `${mb.toFixed(2)} MB`;
-        };
-
-        const formatDate = (iso) => {
-            if (!iso) return 'N/A';
-            try { return new Date(iso).toLocaleDateString('vi-VN', {year:'numeric', month:'2-digit', day:'2-digit'}); }
-            catch { return iso; }
-        };
-
         const escapeHtml = (str) => {
             if (!str) return '';
             return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
         };
 
-        const getCache = () => {
-            if (!useCache.checked) return null;
+        // ========== LOAD CACHE ==========
+        async function loadCache() {
             try {
-                const data = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
-                const now = Date.now();
-                const valid = {};
-                let hasValid = false;
-                for (const [id, entry] of Object.entries(data)) {
-                    if (now - entry.ts < CACHE_TTL) {
-                        valid[id] = entry.data;
-                        hasValid = true;
-                    }
-                }
-                return hasValid ? valid : null;
-            } catch { return null; }
-        };
+                statusText.textContent = 'Đang tải cache (~1.4MB)...';
+                statusEl.classList.add('visible');
+                searchBtn.disabled = true;
 
-        const setCache = (mods) => {
-            if (!useCache.checked) return;
-            try {
-                const existing = JSON.parse(localStorage.getItem(CACHE_KEY) || '{}');
-                const now = Date.now();
-                for (const mod of mods) {
-                    existing[mod.mod_id] = { data: mod, ts: now };
-                }
-                localStorage.setItem(CACHE_KEY, JSON.stringify(existing));
-            } catch {}
-        };
+                const resp = await fetch(CACHE_FILE, {cache: 'no-store'});
+                if (!resp.ok) throw new Error(`HTTP ${resp.status}: Không tìm thấy file cache`);
 
-        async function loadLocalData() {
-            try {
-                const resp = await fetch(LOCAL_DATA_URL, {cache: 'no-store'});
-                if (!resp.ok) return null;
                 const data = await resp.json();
-                return data.mods || [];
-            } catch { return null; }
+                const items = data.mods || [];
+
+                // Build index for O(1) lookup
+                modIndex.clear();
+                let validCount = 0;
+                let invalidCount = 0;
+
+                for (const item of items) {
+                    const modId = item.id;
+                    const isValid = item.r === 1;
+                    if (isValid) validCount++;
+                    else invalidCount++;
+
+                    modIndex.set(modId, {
+                        mod_id: modId,
+                        name: isValid ? (item.t || 'Unknown') : `Không tồn tại / Không phải mod ARK (result: ${item.r})`,
+                        is_valid: isValid,
+                        workshop_url: `https://steamcommunity.com/sharedfiles/filedetails/?id=${modId}`
+                    });
+                }
+
+                cacheLoaded = true;
+                cacheCountEl.textContent = modIndex.size.toLocaleString('vi-VN');
+                cacheInfoEl.textContent = `Cache loaded: ${validCount.toLocaleString('vi-VN')} valid, ${invalidCount.toLocaleString('vi-VN')} invalid | Cached at: ${data.cached || 'unknown'}`;
+
+                statusEl.classList.remove('visible');
+                searchBtn.disabled = false;
+                modInput.focus();
+
+            } catch (err) {
+                statusEl.classList.remove('visible');
+                searchBtn.disabled = false;
+                showError(`Lỗi tải cache: ${err.message}`);
+                console.error(err);
+            }
         }
 
-        function isValidArkMod(mod) {
-            return mod && mod.result === 1;
-        }
+        // ========== SEARCH ==========
+        function searchMods(modIds) {
+            const results = [];
+            const notFound = [];
 
-        async function fetchModDetails(modIds) {
-            const cached = getCache();
-            const uncached = modIds.filter(id => !cached?.[id]);
-            let results = cached ? Object.values(cached) : [];
-
-            if (uncached.length > 0) {
-                const url = new URL('https://api.steampowered.com/IPublishedFileService/GetDetails/v1/');
-                url.searchParams.set('key', STEAM_API_KEY);
-                url.searchParams.set('itemcount', uncached.length);
-                url.searchParams.set('appid', APP_ID);
-                uncached.forEach((id, i) => url.searchParams.set(`publishedfileids[${i}]`, id));
-
-                const fetchUrl = useProxy.checked ? CORS_PROXY + encodeURIComponent(url.toString()) : url.toString();
-
-                try {
-                    const resp = await fetch(fetchUrl);
-                    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-                    const data = await resp.json();
-
-                    const items = data?.response?.publishedfiledetails || [];
-                    for (const item of items) {
-                        const size = parseInt(item.file_size || 0);
-                        const isValid = item.result === 1;
-                        results.push({
-                            mod_id: String(item.publishedfileid),
-                            name: isValid ? (item.title || 'Unknown') : `Không tồn tại / Không phải mod ARK (result: ${item.result})`,
-                            description: isValid ? (item.description || '') : '',
-                            size_bytes: isValid ? size : 0,
-                            size_mb: isValid ? Math.round(size / 1024 / 1024 * 100) / 100 : 0,
-                            last_updated: isValid && item.time_updated ? new Date(item.time_updated * 1000).toISOString() : null,
-                            version: isValid ? String(item.version || '') : '',
-                            preview_image: isValid ? (item.preview_url || '') : '',
-                            tags: isValid ? (item.tags || []).map(t => t.tag).filter(Boolean) : [],
-                            workshop_url: `https://steamcommunity.com/sharedfiles/filedetails/?id=${item.publishedfileid}`,
-                            is_valid: isValid,
-                            raw_result: item.result
-                        });
-                    }
-                } catch (err) {
-                    console.warn('API failed, trying local data...', err);
-                    const localMods = await loadLocalData();
-                    if (localMods) {
-                        const matched = localMods.filter(m => uncached.includes(m.mod_id));
-                        results.push(...matched);
-                    }
-                    if (results.length === 0) {
-                        throw new Error(`Lỗi API: ${err.message}. ${useProxy.checked ? 'Thử tắt CORS Proxy.' : 'Thử bật CORS Proxy.'}`);
-                    }
+            for (const id of modIds) {
+                const mod = modIndex.get(id);
+                if (mod) {
+                    results.push(mod);
+                } else {
+                    notFound.push(id);
                 }
             }
 
-            if (results.length === 0) {
-                const localMods = await loadLocalData();
-                if (localMods) {
-                    results = localMods.filter(m => modIds.includes(m.mod_id));
-                }
+            // Add not found as invalid entries
+            for (const id of notFound) {
+                results.push({
+                    mod_id: id,
+                    name: 'Không tìm thấy trong cache',
+                    is_valid: false,
+                    workshop_url: `https://steamcommunity.com/sharedfiles/filedetails/?id=${id}`
+                });
             }
 
+            // Sort by input order
             const order = new Map(modIds.map((id, i) => [id, i]));
             results.sort((a, b) => (order.get(a.mod_id) || 999) - (order.get(b.mod_id) || 999));
 
-            setCache(results.filter(r => r.is_valid));
             return results;
         }
 
+        // ========== RENDER ==========
         function renderMods(mods) {
             if (!mods.length) {
                 emptyState.style.display = 'block';
@@ -665,8 +579,6 @@
                             <th scope="col">STT</th>
                             <th scope="col">MOD ID</th>
                             <th scope="col">Tên Mod</th>
-                            <th scope="col">Mod Size</th>
-                            <th scope="col">Last Update</th>
                             <th scope="col">Xem trên Workshop</th>
                             <th scope="col">Copy SteamID</th>
                         </tr>
@@ -677,8 +589,6 @@
                                 <td class="stt">${idx + 1}</td>
                                 <td class="mod-id-cell">${escapeHtml(mod.mod_id)}</td>
                                 <td class="mod-name-cell" title="${escapeHtml(mod.name)}">${escapeHtml(mod.name)}</td>
-                                <td class="mod-size-cell">${mod.is_valid ? formatBytes(mod.size_bytes) : '<span class="invalid-badge">INVALID</span>'}</td>
-                                <td class="mod-date-cell">${mod.is_valid ? formatDate(mod.last_updated) : 'N/A'}</td>
                                 <td>
                                     <a href="${mod.workshop_url}" target="_blank" rel="noopener" class="btn-link" ${mod.is_valid === false ? 'style="pointer-events:none;opacity:0.5;"' : ''}>
                                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
@@ -707,7 +617,7 @@
             errorBanner.classList.remove('visible');
         }
 
-        function setLoading(loading, msg = 'Đang tải...') {
+        function setLoading(loading, msg = 'Đang tra cứu...') {
             if (loading) {
                 statusText.textContent = msg;
                 statusEl.classList.add('visible');
@@ -729,7 +639,13 @@
             });
         }
 
+        // ========== EVENTS ==========
         async function handleSearch() {
+            if (!cacheLoaded) {
+                showError('Cache chưa tải xong, vui lòng đợi...');
+                return;
+            }
+
             const ids = parseModIds(modInput.value);
             if (!ids.length) {
                 showError('Vui lòng nhập ít nhất một Mod ID hợp lệ (chỉ số)');
@@ -739,20 +655,23 @@
             hideError();
             setLoading(true, `Đang tra cứu ${ids.length} mod...`);
 
-            try {
-                const mods = await fetchModDetails(ids);
-                if (!mods.length) {
-                    showError('Không tìm thấy thông tin cho các Mod ID này. Kiểm tra lại ID hoặc thử bật/tắt CORS Proxy.');
+            // Simulate async for UI responsiveness
+            setTimeout(() => {
+                try {
+                    const mods = searchMods(ids);
+                    if (!mods.length) {
+                        showError('Không tìm thấy thông tin cho các Mod ID này.');
+                        renderMods([]);
+                    } else {
+                        renderMods(mods);
+                    }
+                } catch (err) {
+                    showError(err.message);
                     renderMods([]);
-                } else {
-                    renderMods(mods);
+                } finally {
+                    setLoading(false);
                 }
-            } catch (err) {
-                showError(err.message);
-                renderMods([]);
-            } finally {
-                setLoading(false);
-            }
+            }, 0);
         }
 
         searchBtn.addEventListener('click', handleSearch);
@@ -763,7 +682,8 @@
             }
         });
 
-        modInput.focus();
+        // ========== INIT ==========
+        loadCache();
     </script>
 </body>
 </html>
