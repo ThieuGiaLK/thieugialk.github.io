@@ -3,7 +3,15 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ARK Mod Info Viewer</title>
+    <meta name="description" content="Tra cứu thông tin chi tiết mod ARK: Survival Evolved từ Steam Workshop - Kiểm tra mod ID, dung lượng, ngày cập nhật, tags. Công cụ tối ưu cho admin server ARK. MayChuGameTG.Com">
+    <meta name="keywords" content="ARK mod, ARK Survival Evolved mod, Steam Workshop mod, mod ID lookup, ARK server admin, kiểm tra mod ARK, MayChuGameTG">
+    <meta name="author" content="ThieuGia - MayChuGameTG.Com">
+    <meta property="og:title" content="ARK Mod Info Viewer - MayChuGameTG.Com">
+    <meta property="og:description" content="Tra cứu thông tin chi tiết mod ARK: Survival Evolved từ Steam Workshop">
+    <meta property="og:type" content="website">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://maychugametg.com/ark-mod-info/">
+    <title>ARK Mod Info Viewer - MayChuGameTG.Com</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -22,6 +30,8 @@
             --success: #3fb950;
             --warning: #d29922;
             --danger: #f85149;
+            --danger-bg: rgba(248, 81, 73, 0.15);
+            --danger-border: rgba(248, 81, 73, 0.4);
             --code-bg: #0d1117;
             --shadow: 0 8px 24px rgba(0,0,0,0.4);
             --radius: 12px;
@@ -44,6 +54,8 @@
                 --success: #1a7f37;
                 --warning: #9a6700;
                 --danger: #cf222e;
+                --danger-bg: rgba(207, 34, 46, 0.1);
+                --danger-border: rgba(207, 34, 46, 0.3);
                 --code-bg: #f6f8fa;
                 --shadow: 0 8px 24px rgba(0,0,0,0.1);
             }
@@ -58,7 +70,6 @@
             line-height: 1.6;
         }
 
-        /* Background pattern */
         body::before {
             content: "";
             position: fixed;
@@ -70,15 +81,14 @@
         }
 
         .container {
-            max-width: 900px;
+            max-width: 1200px;
             margin: 0 auto;
             padding: 2rem 1.5rem;
         }
 
-        /* Header */
         header {
             text-align: center;
-            margin-bottom: 2.5rem;
+            margin-bottom: 2rem;
         }
 
         .logo {
@@ -106,7 +116,6 @@
             margin-top: 0.5rem;
         }
 
-        /* Input Section */
         .input-section {
             background: var(--bg-card);
             border: 1px solid var(--border);
@@ -193,7 +202,6 @@
 
         .btn-icon { width: 18px; height: 18px; flex-shrink: 0; }
 
-        /* Options */
         .options {
             display: flex;
             flex-wrap: wrap;
@@ -219,7 +227,6 @@
             cursor: pointer;
         }
 
-        /* Status */
         .status {
             display: none;
             align-items: center;
@@ -247,137 +254,112 @@
 
         .status-text { color: var(--fg-muted); }
 
-        /* Results */
-        .results {
-            display: grid;
-            gap: 1rem;
+        .error-banner {
+            display: none;
+            background: var(--danger-bg);
+            border: 1px solid var(--danger-border);
+            border-radius: var(--radius-sm);
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            color: var(--danger);
         }
 
-        .mod-card {
+        .error-banner.visible { display: block; }
+
+        .results {
+            overflow-x: auto;
+        }
+
+        .mod-table {
+            width: 100%;
+            border-collapse: collapse;
             background: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: var(--radius);
             overflow: hidden;
-            transition: border-color var(--transition), box-shadow var(--transition);
         }
 
-        .mod-card:hover {
-            border-color: var(--border-hover);
-            box-shadow: var(--shadow);
+        .mod-table thead {
+            background: var(--bg-elevated);
         }
 
-        .mod-header {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            padding: 1.25rem;
-            background: linear-gradient(135deg, var(--bg-elevated) 0%, var(--bg-card) 100%);
-            border-bottom: 1px solid var(--border);
-        }
-
-        .mod-preview {
-            width: 80px;
-            height: 80px;
-            border-radius: var(--radius-sm);
-            overflow: hidden;
-            flex-shrink: 0;
-            background: var(--bg);
-            border: 1px solid var(--border);
-        }
-
-        .mod-preview img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
-
-        .mod-preview.placeholder {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--fg-muted);
-            font-size: 2rem;
-        }
-
-        .mod-title-group { flex: 1; min-width: 200px; }
-
-        .mod-name {
-            font-size: 1.15rem;
+        .mod-table th {
+            text-align: left;
+            padding: 1rem;
             font-weight: 600;
-            margin-bottom: 0.25rem;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--fg-muted);
+            border-bottom: 1px solid var(--border);
+            white-space: nowrap;
         }
 
-        .mod-id {
+        .mod-table th:first-child { width: 60px; }
+        .mod-table th:nth-child(2) { width: 130px; }
+        .mod-table th:nth-child(3) { min-width: 200px; }
+        .mod-table th:nth-child(4) { width: 110px; }
+        .mod-table th:nth-child(5) { width: 140px; }
+        .mod-table th:nth-child(6) { width: 150px; }
+        .mod-table th:nth-child(7) { width: 130px; }
+
+        .mod-table td {
+            padding: 0.875rem 1rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+            font-size: 0.9rem;
+        }
+
+        .mod-table tbody tr:last-child td { border-bottom: none; }
+
+        .mod-table tbody tr:hover td {
+            background: var(--bg-elevated);
+        }
+
+        .mod-table tbody tr.invalid-row {
+            background: var(--danger-bg);
+            border-left: 3px solid var(--danger);
+        }
+
+        .mod-table tbody tr.invalid-row td {
+            color: var(--danger);
+        }
+
+        .mod-table tbody tr.invalid-row td:not(:first-child) {
+            background: var(--danger-bg);
+        }
+
+        .stt { font-family: 'JetBrains Mono', monospace; font-weight: 500; color: var(--fg-muted); }
+
+        .mod-id-cell {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 500;
+        }
+
+        .mod-name-cell {
+            font-weight: 500;
+            max-width: 300px;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .mod-size-cell {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--accent);
+        }
+
+        .mod-date-cell {
             font-family: 'JetBrains Mono', monospace;
             font-size: 0.8rem;
             color: var(--fg-muted);
-        }
-
-        .mod-meta {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 1rem;
-            align-items: center;
-            margin-top: 0.5rem;
-        }
-
-        .meta-item {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.35rem;
-            font-size: 0.8rem;
-            color: var(--fg-muted);
-            background: var(--bg);
-            padding: 0.25rem 0.6rem;
-            border-radius: 999px;
-            border: 1px solid var(--border);
-        }
-
-        .meta-item.accent { color: var(--accent); border-color: var(--accent); background: var(--accent-dim); }
-
-        .mod-body { padding: 1.25rem; }
-
-        .mod-description {
-            color: var(--fg-muted);
-            font-size: 0.9rem;
-            line-height: 1.7;
-            margin-bottom: 1rem;
-            white-space: pre-wrap;
-        }
-
-        .mod-tags {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.4rem;
-            margin-bottom: 1rem;
-        }
-
-        .tag {
-            font-size: 0.7rem;
-            font-weight: 500;
-            padding: 0.2rem 0.55rem;
-            background: var(--bg);
-            border: 1px solid var(--border);
-            border-radius: 999px;
-            color: var(--fg-muted);
-            transition: all var(--transition);
-        }
-
-        .tag:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-dim); }
-
-        .mod-footer {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-            padding-top: 1rem;
-            border-top: 1px solid var(--border);
         }
 
         .btn-link {
             display: inline-flex;
             align-items: center;
             gap: 0.4rem;
-            padding: 0.5rem 1rem;
+            padding: 0.5rem 0.875rem;
             font-size: 0.8rem;
             font-weight: 500;
             color: var(--accent);
@@ -385,11 +367,36 @@
             border: 1px solid var(--accent);
             border-radius: var(--radius-sm);
             transition: all var(--transition);
+            white-space: nowrap;
         }
 
         .btn-link:hover { background: var(--accent-dim); color: var(--accent-hover); }
 
-        /* Empty State */
+        .btn-link.copy-btn {
+            color: var(--fg);
+            border-color: var(--border);
+            background: var(--bg);
+        }
+
+        .btn-link.copy-btn:hover {
+            background: var(--accent-dim);
+            border-color: var(--accent);
+            color: var(--accent);
+        }
+
+        .invalid-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.2rem 0.5rem;
+            background: var(--danger);
+            color: white;
+            border-radius: 999px;
+            text-transform: uppercase;
+        }
+
         .empty-state {
             text-align: center;
             padding: 3rem 2rem;
@@ -400,20 +407,6 @@
 
         .empty-state h3 { margin-bottom: 0.5rem; color: var(--fg); }
 
-        /* Error */
-        .error-banner {
-            display: none;
-            background: rgba(248, 81, 73, 0.1);
-            border: 1px solid var(--danger);
-            border-radius: var(--radius-sm);
-            padding: 1rem;
-            margin-bottom: 1.5rem;
-            color: var(--danger);
-        }
-
-        .error-banner.visible { display: block; }
-
-        /* Footer */
         footer {
             text-align: center;
             margin-top: 3rem;
@@ -426,12 +419,15 @@
         footer a { color: var(--accent); text-decoration: none; }
         footer a:hover { text-decoration: underline; }
 
-        /* Responsive */
-        @media (max-width: 600px) {
-            .mod-header { flex-direction: column; align-items: flex-start; }
-            .mod-preview { width: 100%; height: 180px; max-width: 320px; }
+        @media (max-width: 900px) {
+            .mod-table th:nth-child(3), .mod-table td:nth-child(3) { display: none; }
+        }
+
+        @media (max-width: 700px) {
             .input-group { flex-direction: column; }
             .btn { width: 100%; }
+            .mod-table th:nth-child(4), .mod-table td:nth-child(4),
+            .mod-table th:nth-child(5), .mod-table td:nth-child(5) { display: none; }
         }
     </style>
 </head>
@@ -439,28 +435,27 @@
     <div class="container">
         <header>
             <div class="logo">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M12 2L2 7l10 5 10-5-10-5z"/>
                     <path d="M2 17l10 5 10-5"/>
                     <path d="M2 12l10 5 10-5"/>
                 </svg>
-                <span>ARK Mod Info</span>
+                <span>ARK Mod Info Viewer</span>
             </div>
-            <h1>Mod Details Viewer</h1>
-            <p class="subtitle">Tra cứu thông tin chi tiết mod ARK: Survival Evolved từ Steam Workshop</p>
+            <h1>Tra Cứu Mod ARK: Survival Evolved</h1>
+            <p class="subtitle">Kiểm tra Mod ID, dung lượng, ngày cập nhật, tags từ Steam Workshop | <strong>MayChuGameTG.Com</strong></p>
         </header>
 
-        <!-- Input Section -->
         <section class="input-section" aria-label="Tìm kiếm mod">
             <div class="input-group">
                 <div class="input-wrapper">
                     <label for="modInput">Mod ID(s)</label>
                     <input type="text" id="modInput" class="input-field"
-                           placeholder="Ví dụ: 731604991, 895711211 hoặc 731604991 895711211"
-                           aria-label="Nhập Mod ID, cách nhau bằng dấu phẩy hoặc khoảng trắng">
+                           placeholder="Ví dụ: 731604991, 895711211 hoặc 731604991 895711211 (mỗi ID một dòng)"
+                           aria-label="Nhập Mod ID, cách nhau bằng dấu phẩy, khoảng trắng hoặc xuống dòng">
                 </div>
                 <button id="searchBtn" class="btn btn-primary" aria-label="Tìm kiếm">
-                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                         <circle cx="11" cy="11" r="8"/>
                         <path d="M21 21l-4.35-4.35"/>
                     </svg>
@@ -475,7 +470,7 @@
                 </label>
                 <label class="option">
                     <input type="checkbox" id="useCache" checked>
-                    <span>Ưu tiên cache local</span>
+                    <span>Ưu tiên cache local (24h)</span>
                 </label>
                 <a href="https://steamcommunity.com/dev/apikey" target="_blank" rel="noopener" class="btn btn-secondary" style="font-size:0.8rem;padding:0.5rem 1rem;">
                     Lấy Steam API Key
@@ -483,19 +478,16 @@
             </div>
         </section>
 
-        <!-- Status -->
         <div id="status" class="status" role="status" aria-live="polite">
             <div class="spinner"></div>
             <span class="status-text" id="statusText">Đang tải...</span>
         </div>
 
-        <!-- Error -->
         <div id="errorBanner" class="error-banner" role="alert"></div>
 
-        <!-- Results -->
         <section id="results" class="results" aria-label="Kết quả mod">
             <div class="empty-state" id="emptyState">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                 </svg>
                 <h3>Chưa có kết quả</h3>
@@ -504,22 +496,18 @@
         </section>
 
         <footer>
-            <p>Data từ <a href="https://api.steampowered.com" target="_blank" rel="noopener">Steam Web API</a> ·
-            Mã nguồn <a href="https://github.com" target="_blank" rel="noopener">GitHub</a> ·
-            Dựa trên <a href="https://github.com/Bletch1971/ServerManagers" target="_blank" rel="noopener">ARK Server Manager</a></p>
+            <p>code by ThieuGia - <a href="https://maychugametg.com" target="_blank" rel="noopener">MayChuGameTG.Com</a></p>
         </footer>
     </div>
 
     <script>
-        // ========== CONFIG ==========
-        const STEAM_API_KEY = 'D938DD20132712261908637347EF1EF4'; // Your API key
-        const APP_ID = 346110; // ARK: Survival Evolved
+        const STEAM_API_KEY = 'D938DD20132712261908637347EF1EF4';
+        const APP_ID = 346110;
         const CORS_PROXY = 'https://api.allorigins.win/raw?url=';
         const CACHE_KEY = 'ark_mod_cache_v1';
-        const CACHE_TTL = 24 * 60 * 60 * 1000; // 24h
-        const LOCAL_DATA_URL = 'data/mods.json'; // GitHub Action generated data
+        const CACHE_TTL = 24 * 60 * 60 * 1000;
+        const LOCAL_DATA_URL = 'data/mods.json';
 
-        // ========== DOM ==========
         const modInput = document.getElementById('modInput');
         const searchBtn = document.getElementById('searchBtn');
         const useProxy = document.getElementById('useProxy');
@@ -530,14 +518,13 @@
         const resultsEl = document.getElementById('results');
         const emptyState = document.getElementById('emptyState');
 
-        // ========== UTILS ==========
         const parseModIds = (str) => {
             if (!str) return [];
             return str.replace(/\n/g, ',').replace(/\s+/g, ',')
                 .split(',')
                 .map(s => s.trim())
                 .filter(s => /^\d+$/.test(s))
-                .filter((v, i, a) => a.indexOf(v) === i); // dedupe
+                .filter((v, i, a) => a.indexOf(v) === i);
         };
 
         const formatBytes = (bytes) => {
@@ -546,8 +533,8 @@
         };
 
         const formatDate = (iso) => {
-            if (!iso) return 'Unknown';
-            try { return new Date(iso).toLocaleDateString('vi-VN', {year:'numeric', month:'long', day:'numeric'}); }
+            if (!iso) return 'N/A';
+            try { return new Date(iso).toLocaleDateString('vi-VN', {year:'numeric', month:'2-digit', day:'2-digit'}); }
             catch { return iso; }
         };
 
@@ -556,7 +543,6 @@
             return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
         };
 
-        // ========== CACHE ==========
         const getCache = () => {
             if (!useCache.checked) return null;
             try {
@@ -586,7 +572,6 @@
             } catch {}
         };
 
-        // ========== LOCAL DATA ==========
         async function loadLocalData() {
             try {
                 const resp = await fetch(LOCAL_DATA_URL, {cache: 'no-store'});
@@ -596,12 +581,15 @@
             } catch { return null; }
         }
 
+        function isValidArkMod(mod) {
+            return mod && mod.result === 1;
+        }
+
         async function fetchModDetails(modIds) {
             const cached = getCache();
             const uncached = modIds.filter(id => !cached?.[id]);
             let results = cached ? Object.values(cached) : [];
 
-            // Try API first for uncached
             if (uncached.length > 0) {
                 const url = new URL('https://api.steampowered.com/IPublishedFileService/GetDetails/v1/');
                 url.searchParams.set('key', STEAM_API_KEY);
@@ -618,23 +606,24 @@
 
                     const items = data?.response?.publishedfiledetails || [];
                     for (const item of items) {
-                        if (item.result !== 1) continue;
                         const size = parseInt(item.file_size || 0);
+                        const isValid = item.result === 1;
                         results.push({
                             mod_id: String(item.publishedfileid),
-                            name: item.title || 'Unknown',
-                            description: item.description || '',
-                            size_bytes: size,
-                            size_mb: Math.round(size / 1024 / 1024 * 100) / 100,
-                            last_updated: item.time_updated ? new Date(item.time_updated * 1000).toISOString() : null,
-                            version: String(item.version || ''),
-                            preview_image: item.preview_url || '',
-                            tags: (item.tags || []).map(t => t.tag).filter(Boolean),
-                            workshop_url: `https://steamcommunity.com/sharedfiles/filedetails/?id=${item.publishedfileid}`
+                            name: isValid ? (item.title || 'Unknown') : `Không tồn tại / Không phải mod ARK (result: ${item.result})`,
+                            description: isValid ? (item.description || '') : '',
+                            size_bytes: isValid ? size : 0,
+                            size_mb: isValid ? Math.round(size / 1024 / 1024 * 100) / 100 : 0,
+                            last_updated: isValid && item.time_updated ? new Date(item.time_updated * 1000).toISOString() : null,
+                            version: isValid ? String(item.version || '') : '',
+                            preview_image: isValid ? (item.preview_url || '') : '',
+                            tags: isValid ? (item.tags || []).map(t => t.tag).filter(Boolean) : [],
+                            workshop_url: `https://steamcommunity.com/sharedfiles/filedetails/?id=${item.publishedfileid}`,
+                            is_valid: isValid,
+                            raw_result: item.result
                         });
                     }
                 } catch (err) {
-                    // Fallback to local data
                     console.warn('API failed, trying local data...', err);
                     const localMods = await loadLocalData();
                     if (localMods) {
@@ -647,7 +636,6 @@
                 }
             }
 
-            // Final fallback: if still no results, try local data
             if (results.length === 0) {
                 const localMods = await loadLocalData();
                 if (localMods) {
@@ -655,60 +643,59 @@
                 }
             }
 
-            // Sort by input order
             const order = new Map(modIds.map((id, i) => [id, i]));
             results.sort((a, b) => (order.get(a.mod_id) || 999) - (order.get(b.mod_id) || 999));
 
-            setCache(results);
+            setCache(results.filter(r => r.is_valid));
             return results;
         }
 
-        // ========== RENDER ==========
         function renderMods(mods) {
             if (!mods.length) {
                 emptyState.style.display = 'block';
+                resultsEl.innerHTML = '';
                 return;
             }
             emptyState.style.display = 'none';
 
-            resultsEl.innerHTML = mods.map(mod => `
-                <article class="mod-card">
-                    <header class="mod-header">
-                        <div class="mod-preview ${mod.preview_image ? '' : 'placeholder'}">
-                            ${mod.preview_image
-                                ? `<img src="${escapeHtml(mod.preview_image)}" alt="${escapeHtml(mod.name)}" loading="lazy">`
-                                : '📦'}
-                        </div>
-                        <div class="mod-title-group">
-                            <h2 class="mod-name">${escapeHtml(mod.name)}</h2>
-                            <div class="mod-id">Mod ID: ${mod.mod_id}</div>
-                            <div class="mod-meta">
-                                <span class="meta-item accent">💾 ${formatBytes(mod.size_bytes)}</span>
-                                <span class="meta-item">📅 ${formatDate(mod.last_updated)}</span>
-                                ${mod.version ? `<span class="meta-item">🏷️ v${escapeHtml(mod.version)}</span>` : ''}
-                            </div>
-                        </div>
-                    </header>
-                    <div class="mod-body">
-                        ${mod.description ? `<p class="mod-description">${escapeHtml(mod.description)}</p>` : ''}
-                        ${mod.tags.length ? `
-                            <div class="mod-tags" role="list" aria-label="Tags">
-                                ${mod.tags.map(t => `<span class="tag" role="listitem">${escapeHtml(t)}</span>`).join('')}
-                            </div>
-                        ` : ''}
-                        <div class="mod-footer">
-                            <a href="${mod.workshop_url}" target="_blank" rel="noopener" class="btn-link">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                                Xem trên Workshop
-                            </a>
-                            <button class="btn-link" onclick="copyToClipboard('${mod.mod_id}')" aria-label="Copy Mod ID">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
-                                Copy ID
-                            </button>
-                        </div>
-                    </div>
-                </article>
-            `).join('');
+            resultsEl.innerHTML = `
+                <table class="mod-table" role="table">
+                    <thead>
+                        <tr>
+                            <th scope="col">STT</th>
+                            <th scope="col">MOD ID</th>
+                            <th scope="col">Tên Mod</th>
+                            <th scope="col">Mod Size</th>
+                            <th scope="col">Last Update</th>
+                            <th scope="col">Xem trên Workshop</th>
+                            <th scope="col">Copy SteamID</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${mods.map((mod, idx) => `
+                            <tr class="${mod.is_valid === false ? 'invalid-row' : ''}">
+                                <td class="stt">${idx + 1}</td>
+                                <td class="mod-id-cell">${escapeHtml(mod.mod_id)}</td>
+                                <td class="mod-name-cell" title="${escapeHtml(mod.name)}">${escapeHtml(mod.name)}</td>
+                                <td class="mod-size-cell">${mod.is_valid ? formatBytes(mod.size_bytes) : '<span class="invalid-badge">INVALID</span>'}</td>
+                                <td class="mod-date-cell">${mod.is_valid ? formatDate(mod.last_updated) : 'N/A'}</td>
+                                <td>
+                                    <a href="${mod.workshop_url}" target="_blank" rel="noopener" class="btn-link" ${mod.is_valid === false ? 'style="pointer-events:none;opacity:0.5;"' : ''}>
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 13v6a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                                        Workshop
+                                    </a>
+                                </td>
+                                <td>
+                                    <button class="btn-link copy-btn" onclick="copyToClipboard('${mod.mod_id}')" aria-label="Copy Mod ID ${mod.mod_id}">
+                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 01-2-2V4a2 2 0 012-2h9a2 2 0 012 2v1"/></svg>
+                                        Copy
+                                    </button>
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+            `;
         }
 
         function showError(msg) {
@@ -737,12 +724,11 @@
             navigator.clipboard.writeText(text).then(() => {
                 const btn = event.target.closest('button');
                 const original = btn.innerHTML;
-                btn.innerHTML = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Đã copy!`;
+                btn.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg> Đã copy!`;
                 setTimeout(() => btn.innerHTML = original, 1500);
             });
         }
 
-        // ========== EVENTS ==========
         async function handleSearch() {
             const ids = parseModIds(modInput.value);
             if (!ids.length) {
@@ -777,11 +763,7 @@
             }
         });
 
-        // Auto-focus
         modInput.focus();
-
-        // Demo mods on load (optional)
-        // handleSearch(); // Uncomment to auto-load demo
     </script>
 </body>
 </html>
